@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookZone — Бібліотека книг</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="#" class="logo" data-nav="home">
+        <span class="logo-icon">📚</span>
+        <span class="logo-text">Book<em>Zone</em></span>
+      </a>
+
+      <nav class="main-nav" id="main-nav">
+        <a href="#" class="nav-link active" data-nav="home">Каталог</a>
+        <a href="#" class="nav-link" data-nav="contacts">Контакти</a>
+        <a href="#" class="nav-link nav-admin" id="nav-admin-link" style="display:none" data-nav="admin">⚙ Адмін</a>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Гість -->
+        <div id="guest-actions" class="action-group">
+          <button class="btn btn-ghost btn-sm" data-open-modal="login-modal">Увійти</button>
+          <button class="btn btn-primary btn-sm" data-open-modal="register-modal">Реєстрація</button>
+        </div>
+        <!-- Авторизований -->
+        <div id="user-actions" class="action-group" style="display:none">
+          <span class="user-badge" id="user-badge-name"></span>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">Вийти</button>
+        </div>
+      </div>
+
+      <button class="hamburger" id="hamburger" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ СТОРІНКИ ═══════════════════════ -->
+  <main id="app">
+
+    <!-- ─────────── СТОРІНКА: КАТАЛОГ ─────────── -->
+    <section id="page-home" class="page active">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <div class="container">
+          <p class="eyebrow">Ласкаво просимо до</p>
+          <h1 class="hero-title">BookZone</h1>
+          <p class="hero-sub">Ваша особиста бібліотека. Відкривайте нові світи, стежте за прочитаним.</p>
+          <div class="search-bar">
+            <input type="text" id="search-input" class="search-input" placeholder="Пошук за назвою або автором…" />
+            <button class="search-btn" id="search-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="container">
+        <div class="toolbar">
+          <div class="genre-chips" id="genre-chips"></div>
+          <span class="results-count" id="results-count"></span>
+        </div>
+
+        <!-- Сітка книг -->
+        <div class="books-grid" id="books-grid"></div>
+
+        <!-- Порожній стан -->
+        <div class="empty-state" id="empty-state" style="display:none">
+          <div class="empty-icon">📭</div>
+          <h3>Нічого не знайдено</h3>
+          <p>Спробуйте інший запит або жанр</p>
+        </div>
+
+        <!-- Пагінація -->
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ─────────── СТОРІНКА: КОНТАКТИ ─────────── -->
+    <section id="page-contacts" class="page">
+      <div class="container" style="padding-top:3rem; padding-bottom:4rem;">
+        <div class="page-header">
+          <p class="eyebrow">Зворотній зв'язок</p>
+          <h2 class="page-title">Контакти</h2>
+        </div>
+        <div class="contact-layout">
+          <div class="contact-info">
+            <h3 class="contact-info-title">Маєте питання?<br><em>Напишіть нам</em></h3>
+            <p class="contact-info-text">BookZone — навчальний проект, створений з любов'ю до книг і коду. Якщо знайшли помилку або маєте ідею — ми раді почути вас!</p>
+            <ul class="contact-meta">
+              <li><span>📧</span> admin@bookzone.ua</li>
+              <li><span>🌍</span> Україна</li>
+              <li><span>⚡</span> Відповідаємо протягом 24 год</li>
+            </ul>
+          </div>
+          <div class="contact-form-wrap">
+            <h3 class="form-card-title">Надіслати повідомлення</h3>
+            <div id="contact-success" class="alert alert-success" style="display:none">✅ Повідомлення надіслано! Дякуємо.</div>
+            <div class="form-group">
+              <label class="form-label">Ваше ім'я *</label>
+              <input type="text" id="c-name" class="form-input" placeholder="Іван Франко" />
+              <span class="field-error" id="c-name-err"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input type="email" id="c-email" class="form-input" placeholder="your@email.com" />
+              <span class="field-error" id="c-email-err"></span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Повідомлення *</label>
+              <textarea id="c-message" class="form-input form-textarea" rows="5" placeholder="Ваше повідомлення…"></textarea>
+              <span class="field-error" id="c-msg-err"></span>
+            </div>
+            <button class="btn btn-primary btn-full" id="contact-submit-btn">Надіслати повідомлення</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── СТОРІНКА: АДМІН ─────────── -->
+    <section id="page-admin" class="page">
+      <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+          <p class="sidebar-label">Панель управління</p>
+          <button class="sidebar-item active" data-admin-tab="books">📚 Книги</button>
+          <button class="sidebar-item" data-admin-tab="genres">🏷 Жанри</button>
+          <button class="sidebar-item" data-admin-tab="users">👥 Користувачі</button>
+          <button class="sidebar-item" data-admin-tab="messages">💬 Повідомлення</button>
+        </aside>
+
+        <!-- Content -->
+        <div class="admin-content">
+          <!-- Вкладка: Книги -->
+          <div class="admin-tab active" id="tab-books">
+            <div class="admin-tab-header">
+              <h2 class="admin-section-title">Управління книгами</h2>
+              <button class="btn btn-primary btn-sm" data-open-modal="book-modal" data-book-id="">+ Додати книгу</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="admin-books-table">
+                <thead><tr><th>Назва</th><th>Автор</th><th>Жанр</th><th>Дії</th></tr></thead>
+                <tbody id="admin-books-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Вкладка: Жанри -->
+          <div class="admin-tab" id="tab-genres">
+            <div class="admin-tab-header">
+              <h2 class="admin-section-title">Управління жанрами</h2>
+              <button class="btn btn-primary btn-sm" data-open-modal="genre-modal" data-genre-id="">+ Додати жанр</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="admin-genres-table">
+                <thead><tr><th>ID</th><th>Назва</th><th>Книг</th><th>Дії</th></tr></thead>
+                <tbody id="admin-genres-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Вкладка: Користувачі -->
+          <div class="admin-tab" id="tab-users">
+            <div class="admin-tab-header">
+              <h2 class="admin-section-title">Користувачі</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Ім'я</th><th>Email</th><th>Роль</th></tr></thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Вкладка: Повідомлення -->
+          <div class="admin-tab" id="tab-messages">
+            <div class="admin-tab-header">
+              <h2 class="admin-section-title">Повідомлення</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Ім'я</th><th>Email</th><th>Повідомлення</th><th>Дата</th></tr></thead>
+                <tbody id="admin-messages-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer class="footer" id="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="logo-text" style="font-family:'Playfair Display',serif;font-size:1.3rem">Book<em>Zone</em></span>
+        <nav class="footer-nav">
+          <a href="#" data-nav="home">Каталог</a>
+          <a href="#" data-nav="contacts">Контакти</a>
+        </nav>
+        <div class="footer-badges">
+          <span class="badge">Vanilla JS</span>
+          <span class="badge">LocalStorage</span>
+          <span class="badge">ООП</span>
+        </div>
+      </div>
+      <p class="footer-copy">© 2025 BookZone. Навчальний проект.</p>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════ МОДАЛЬНІ ВІКНА ═══════════════════════ -->
+
+  <!-- Вхід -->
+  <div class="modal-overlay" id="login-modal">
+    <div class="modal-box">
+      <button class="modal-close" data-close-modal="login-modal">✕</button>
+      <div class="modal-logo"><span class="logo-text" style="font-family:'Playfair Display',serif;font-size:1.6rem">Book<em>Zone</em></span></div>
+      <h2 class="modal-title">Вхід до системи</h2>
+      <p class="modal-sub">Введіть свої дані для входу</p>
+      <div class="alert alert-error" id="login-error" style="display:none"></div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="admin@bookzone.ua" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input type="password" id="login-password" class="form-input" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-primary btn-full" id="login-submit-btn">Увійти</button>
+      <p class="modal-switch">Немає акаунту? <a href="#" data-switch-modal="login-modal" data-open-modal="register-modal">Зареєструватися</a></p>
+      <div class="test-accounts">
+        <p class="test-label">ТЕСТОВІ АКАУНТИ:</p>
+        <p>👑 <code>admin@bookzone.ua</code> / <code>admin123</code></p>
+        <p>👤 <code>user@bookzone.ua</code> / <code>user123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Реєстрація -->
+  <div class="modal-overlay" id="register-modal">
+    <div class="modal-box">
+      <button class="modal-close" data-close-modal="register-modal">✕</button>
+      <div class="modal-logo"><span class="logo-text" style="font-family:'Playfair Display',serif;font-size:1.6rem">Book<em>Zone</em></span></div>
+      <h2 class="modal-title">Реєстрація</h2>
+      <p class="modal-sub">Створіть свій акаунт у BookZone</p>
+      <div class="alert alert-error" id="register-error" style="display:none"></div>
+      <div class="form-group">
+        <label class="form-label">Ім'я</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="Ваше ім'я" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input type="password" id="reg-password" class="form-input" placeholder="Мінімум 6 символів" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Підтвердження пароля</label>
+        <input type="password" id="reg-password2" class="form-input" placeholder="Повторіть пароль" />
+      </div>
+      <button class="btn btn-primary btn-full" id="register-submit-btn">Зареєструватися</button>
+      <p class="modal-switch">Вже маєте акаунт? <a href="#" data-switch-modal="register-modal" data-open-modal="login-modal">Увійти</a></p>
+    </div>
+  </div>
+
+  <!-- Деталі книги -->
+  <div class="modal-overlay" id="book-detail-modal">
+    <div class="modal-box">
+      <button class="modal-close" data-close-modal="book-detail-modal">✕</button>
+      <div id="book-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Форма книги (адмін) -->
+  <div class="modal-overlay" id="book-modal">
+    <div class="modal-box">
+      <button class="modal-close" data-close-modal="book-modal">✕</button>
+      <h2 class="modal-title" id="book-form-title">Додати книгу</h2>
+      <input type="hidden" id="book-form-id" />
+      <div class="form-group">
+        <label class="form-label">Назва *</label>
+        <input type="text" id="bf-title" class="form-input" placeholder="Назва книги" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Автор *</label>
+        <input type="text" id="bf-author" class="form-input" placeholder="Автор" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Жанр *</label>
+        <select id="bf-genre" class="form-input form-select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Опис</label>
+        <textarea id="bf-desc" class="form-input form-textarea" rows="4" placeholder="Короткий опис книги…"></textarea>
+      </div>
+      <div class="alert alert-error" id="book-form-error" style="display:none"></div>
+      <button class="btn btn-primary btn-full" id="book-form-submit">Зберегти</button>
+    </div>
+  </div>
+
+  <!-- Форма жанру (адмін) -->
+  <div class="modal-overlay" id="genre-modal">
+    <div class="modal-box" style="max-width:400px">
+      <button class="modal-close" data-close-modal="genre-modal">✕</button>
+      <h2 class="modal-title" id="genre-form-title">Додати жанр</h2>
+      <input type="hidden" id="genre-form-id" />
+      <div class="form-group">
+        <label class="form-label">Назва жанру *</label>
+        <input type="text" id="gf-name" class="form-input" placeholder="Наприклад: Фантастика" />
+      </div>
+      <div class="alert alert-error" id="genre-form-error" style="display:none"></div>
+      <button class="btn btn-primary btn-full" id="genre-form-submit">Зберегти</button>
+    </div>
+  </div>
+
+  <!-- Підтвердження видалення -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-box" style="max-width:380px; text-align:center">
+      <div style="font-size:2.5rem; margin-bottom:1rem">🗑️</div>
+      <h2 class="modal-title" id="confirm-title">Видалити?</h2>
+      <p class="modal-sub" id="confirm-text">Цю дію не можна скасувати.</p>
+      <div style="display:flex; gap:.75rem; margin-top:1.5rem">
+        <button class="btn btn-ghost btn-full" data-close-modal="confirm-modal">Скасувати</button>
+        <button class="btn btn-danger btn-full" id="confirm-ok-btn">Видалити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast контейнер -->
+  <div id="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
